@@ -30,7 +30,7 @@ Boom, that works. (Should be 😀)
 ```bash
 nix run # Run the server
 
-NTFY_TOPIC="mail-wow" nix run --impure # If you want to supply some envirnoment variables
+NTFY_TOPIC="mail-wow" nix run --impure # If you want to supply some environment variables
 ```
 
 ### NixOS Module
@@ -75,7 +75,8 @@ NTFY_TOPIC="mail-wow" nix run --impure # If you want to supply some envirnoment 
            PORT = 31010;
          };
          environmentFiles = [
-           config.sops.secrets."ntfy".path
+           # contains `NTFY_USER="user:secret"`
+           config.sops.secrets."ntfy".path 
          ];
        };
    }
