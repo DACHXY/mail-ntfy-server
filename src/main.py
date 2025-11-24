@@ -34,6 +34,18 @@ def get_message_id(payload: MTARequest) -> str | None:
     return None
 
 
+def get_message_from(payload: MTARequest) -> str | None:
+    headers = payload.message.headers
+    for h in headers:
+        if h[0] == "From":
+            name = h[1].split("<", 1)[0].strip()
+
+            if name != "":
+                return name
+
+            return h[1].split("<", 1)[1].strip().removesuffix(">")
+
+
 async def send_notification(from_addr: str, contents: str, message_id: str):
     msg = f"{contents}"
     try:
@@ -64,7 +76,7 @@ async def handler(payload: MTARequest):
     envelope = payload.envelope or {}
     message = payload.message or {}
 
-    mail_from = envelope.from_.address.lower()
+    mail_from = get_message_from(payload) or envelope.from_.address.lower()
     mail_rcpt_list = [x.address for x in envelope.to]
 
     matches = [rcpt for rcpt in mail_rcpt_list if rcpt in NTFY_RCPTS]
